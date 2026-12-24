@@ -1,0 +1,480 @@
+/* 1. LETTERS, COLOURS AND BASIC RULES */
+
+/* Latin Modern: the letters of my CV */
+@font-face {
+  font-family: "LM";
+  src: url("fonts/latin-modern.woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "LM";
+  font-style: italic;
+  src: url("fonts/latin-modern-italic.woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "LM";
+  font-weight: 700;
+  src: url("fonts/latin-modern-bold.woff2");
+  font-display: swap;
+}
+/* For titles, for small print, and small capitals */
+@font-face {
+  font-family: "LM Large";
+  src: url("fonts/latin-modern-large.woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "LM Small";
+  src: url("fonts/latin-modern-small.woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "LM Small";
+  font-style: italic;
+  src: url("fonts/latin-modern-small-italic.woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "LM Small";
+  font-weight: 700;
+  src: url("fonts/latin-modern-bold.woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "LM Caps";
+  src: url("fonts/latin-modern-caps.woff2");
+  font-display: swap;
+}
+
+:root {
+  --ink: #000000;
+  --soft: #555555;
+  --line: #b5b5b5;
+  --pen: #003399;
+  /* The empty space at both sides of the page */
+  --side: max(1.25rem, 4vw, (100vw - 80rem) / 2);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+
+/* Write hidden in a tag, and that part disappears */
+[hidden] { display: none !important; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: var(--ink);
+  font: 1.1875rem/1.5 "LM", Georgia, serif;
+}
+
+h1, h2, h3, h4, p, ul, ol, figure {
+  margin: 0;
+  padding: 0;
+  font-weight: 400;
+}
+p { text-wrap: pretty; }
+ul, ol { list-style: none; }
+
+a {
+  color: var(--pen);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+a:hover { text-decoration-thickness: 3px; }
+:focus-visible { outline: 3px solid var(--pen); outline-offset: 4px; }
+
+/* Every section: space around it, and a title as in the CV */
+section, footer { padding: clamp(4rem, 9vw, 7.5rem) var(--side) 0; }
+section > h2 {
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--ink);
+  font: 2rem/1.2 "LM Caps", "LM", serif;
+}
+section > h2 + p, section > h2 + ul, section > h2 + ol { padding-top: 1.5rem; }
+.field {
+  padding-top: 3rem;
+  font: 1.5rem/1.2 "LM Caps", "LM", serif;
+}
+
+
+/* 2. THE FIRST SCREEN: FROM THE PAPER TO THE SENTENCE */
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem clamp(1rem, 2.4vw, 2rem);
+  padding: 1rem var(--side);
+}
+.menu a {
+  padding-block: 0.45rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.menu a:hover { color: var(--pen); text-decoration: underline; }
+
+.opening {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1rem, 3vw, 2.25rem) var(--side) 2rem;
+}
+h1, .into { font: clamp(2rem, 3.6vw, 3.1rem)/1.1 "LM Large", "LM", serif; }
+h1 b {
+  display: block;
+  padding-bottom: 0.12em;
+  font: 700 clamp(2.15rem, 8.4vw, 7.4rem)/1 "LM", serif;
+  letter-spacing: -0.02em;
+}
+
+/* The sheet of paper */
+.paper {
+  align-self: start;
+  padding: clamp(1.25rem, 2.6vw, 2.25rem);
+  border: 1px solid var(--line);
+  font: 0.875rem/1.36 "LM Small", serif;
+}
+.paper h2 {
+  padding-bottom: 1rem;
+  font: 1.3125rem/1.25 "LM", serif;
+  text-align: center;
+  text-wrap: balance;
+}
+.columns {
+  columns: 15rem 2;
+  column-gap: 1.5rem;
+  text-align: justify;
+  hyphens: auto;
+}
+.columns p + p { margin-top: 0.55em; }
+.formula { position: relative; text-align: center; font-size: 0.95rem; }
+.formula span { position: absolute; right: 0; }
+
+/* The pen: a ring around each marked word */
+mark {
+  position: relative;
+  display: inline-block;
+  background: none;
+  color: inherit;
+}
+mark::after {
+  content: "";
+  position: absolute;
+  inset: -0.32em -0.5em -0.3em;
+  background: url("images/ring1.svg") 0 0 / 100% 100%;
+  animation: draw 0.45s ease-out both;
+  animation-delay: calc(0.5s + var(--i, 0) * 0.35s);
+}
+mark:nth-of-type(2)::after { background-image: url("images/ring2.svg"); }
+mark:nth-of-type(3)::after { background-image: url("images/ring3.svg"); }
+@keyframes draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+/* The sentence */
+.plain > p {
+  font: clamp(2.9rem, 6.5vw, 5.75rem)/1 "LM Large", serif;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.plain > p span {
+  display: block;
+  width: fit-content;
+  padding-bottom: 0.13em;
+  background: url("images/line.svg") 0 100% / 100% 0.17em no-repeat;
+}
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  padding-top: 2rem;
+}
+.who p { flex: 1 1 100%; max-width: 34rem; }
+.button {
+  padding: 0.8rem 1.4rem;
+  background: var(--ink);
+  color: #ffffff;
+  text-decoration: none;
+}
+.button:hover { background: var(--pen); }
+.credit { padding: 0 var(--side); color: var(--soft); font-size: 1rem; }
+
+/* On a phone: paper, arrow down, sentence */
+.arrow {
+  order: 1;
+  width: 6.5rem;
+  margin: -0.5rem 0 -1.25rem 30%;
+  transform: rotate(52deg);
+}
+.into { order: 2; }
+.plain { order: 3; }
+
+/* On a wide screen: side by side */
+@media (min-width: 60rem) {
+  .opening { grid-template-columns: 1fr 1.12fr; gap: 1.5rem 6.5rem; }
+  h1 { grid-area: 1 / 1 / 2 / 3; }
+  .into { grid-area: 1 / 2; align-self: end; }
+  .paper { grid-area: 2 / 1; }
+  .plain { grid-area: 2 / 2; }
+  .arrow {
+    position: absolute;
+    top: 52%;
+    left: calc(47% - 4.4rem);
+    width: 9rem;
+    margin: 0;
+    transform: none;
+  }
+}
+
+/* Some people feel ill when things move. Respect their setting. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  mark::after { animation: none; }
+}
+
+
+/* 3. WHAT TO ASK ME FOR */
+
+.lead { display: grid; gap: 2.5rem 5rem; padding-top: 2.5rem; }
+.lead h3 {
+  padding-bottom: 1.1rem;
+  font: clamp(2.2rem, 4.2vw, 3.5rem)/1.04 "LM Large", serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.lead p + p { padding-top: 0.9rem; }
+
+/* A table in the style of a scientific paper */
+.example table {
+  width: 100%;
+  border-collapse: collapse;
+  border-block: 2px solid var(--ink);
+  text-align: center;
+}
+.example caption { padding-bottom: 0.6rem; text-align: left; }
+.example th {
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--ink);
+  font-weight: 400;
+  font-size: clamp(0.8125rem, 1.4vw, 1.0625rem);
+}
+.example td {
+  position: relative;
+  padding: 0.75rem 0;
+  font-size: clamp(0.875rem, 1.5vw, 1.1875rem);
+}
+
+/* One pen line under four months */
+.four::after {
+  content: "";
+  position: absolute;
+  bottom: 0.3rem;
+  left: 8%;
+  width: 384%;
+  height: 0.45rem;
+  background: url("images/line.svg") 0 0 / 100% 100%;
+}
+
+.answer {
+  padding-top: 1.75rem;
+  font: clamp(1.75rem, 3vw, 2.5rem)/1.08 "LM Large", serif;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.source { padding-top: 0.75rem; color: var(--soft); font-size: 1rem; }
+
+/* The other offers, beside the photo */
+.with-photo { display: grid; gap: 3rem 5rem; padding-top: 5rem; }
+.offers { display: grid; align-content: start; gap: 2.5rem 3.5rem; }
+.offers h3 {
+  padding-bottom: 0.5rem;
+  font: 700 1.5rem/1.2 "LM", serif;
+  text-wrap: balance;
+}
+.portrait { max-width: 30rem; }
+.portrait img { display: block; width: 100%; height: auto; }
+.with-photo .portrait { order: -1; }
+
+/* The pen underlines the proof */
+u {
+  padding-bottom: 0.18em;
+  background: url("images/cross.svg") 0 100% / 100% 0.36em no-repeat;
+  text-decoration: none;
+}
+
+@media (min-width: 60rem) {
+  .lead { grid-template-columns: 1fr 1.25fr; }
+  .with-photo { grid-template-columns: 1.9fr 1fr; }
+  .offers { grid-template-columns: 1fr 1fr; }
+  .with-photo .portrait { order: 0; }
+}
+
+
+/* 4. WORK, BEFORE AND AFTER */
+
+.turn {
+  display: grid;
+  gap: 1rem 7rem;
+  padding-block: 2.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.before {
+  color: var(--soft);
+  font: 1.0625rem/1.4 "LM Small", serif;
+  text-align: justify;
+  hyphens: auto;
+}
+.after { position: relative; }
+.after h4 {
+  padding-bottom: 0.9rem;
+  font: clamp(1.9rem, 3.7vw, 3.1rem)/1.06 "LM Large", serif;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.after p { max-width: 38rem; }
+
+@media (min-width: 60rem) {
+  .turn { grid-template-columns: 1fr 2.1fr; }
+  .after::before {
+    content: "";
+    position: absolute;
+    top: 0.4rem;
+    left: -5.9rem;
+    width: 4.6rem;
+    height: 2.4rem;
+    background: url("images/arrow-small.svg") center / contain no-repeat;
+  }
+}
+
+
+/* 5. BOOKS AND PAPERS */
+
+.shelf { display: grid; gap: 2.5rem 5rem; padding-top: 3rem; }
+
+/* A pile of books. --w is the width of each book. */
+.pile { border-bottom: 5px solid var(--ink); }
+.pile li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  width: var(--w);
+  margin-left: calc((100% - var(--w)) * 0.6);
+  padding: 0.95rem 1.25rem;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+}
+.pile li + li { margin-top: -2px; }
+.pile .soon { background: #ffffff; color: var(--ink); }
+
+details { padding-top: 2.5rem; }
+summary {
+  width: fit-content;
+  color: var(--pen);
+  font-size: 1.375rem;
+  cursor: pointer;
+}
+summary:hover { text-decoration: underline; }
+
+.list { padding-top: 1rem; }
+.list li {
+  max-width: 58rem;
+  padding: 0.7rem 0 0.7rem 4.25rem;
+  text-indent: -4.25rem;
+}
+.list time {
+  display: inline-block;
+  width: calc(4.25rem - 0.33em);
+  text-indent: 0;
+}
+.profiles { padding-top: 1.25rem; }
+
+@media (min-width: 60rem) {
+  .shelf { grid-template-columns: 1.7fr 1fr; align-items: end; }
+}
+
+
+/* 6. LIFE SO FAR */
+
+.halves { display: grid; gap: 1rem 5rem; padding-top: 2.25rem; }
+.halves.equal { padding-top: 1rem; }
+.story {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  font-size: 1.3125rem;
+}
+
+/* As in the CV: bold at the left, dates at the right */
+.cv { display: grid; align-content: start; gap: 1.25rem; }
+.cv li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+}
+.cv span { flex: 1 1 100%; font-style: italic; }
+.field + .cv { padding-top: 1.25rem; }
+
+@media (min-width: 60rem) {
+  .halves { grid-template-columns: 1fr 1.15fr; }
+  .halves.equal { grid-template-columns: 1fr 1fr; }
+}
+
+
+/* 7. LAST WORDS */
+
+footer { padding-bottom: 2.5rem; }
+footer h2 {
+  max-width: 26ch;
+  font: clamp(1.9rem, 4.1vw, 3.5rem)/1.08 "LM Large", serif;
+}
+.send {
+  padding-block: 0.12em 0.2em;
+  font: clamp(3.4rem, 11.5vw, 10.5rem)/1 "LM Large", serif;
+  letter-spacing: -0.035em;
+}
+.mail { font-size: clamp(1.4rem, 5.6vw, 3rem); }
+.last {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  padding-top: 4rem;
+}
+.last span { color: var(--soft); }
+
+
+/* 8. READY FOR LATER: see blocks/blocks.html */
+
+/* A project with a picture */
+.project { display: grid; gap: 1.5rem 5rem; padding-block: 2.5rem; }
+.project img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
+.project h3 {
+  padding-bottom: 0.9rem;
+  font: clamp(1.9rem, 3.7vw, 3.1rem)/1.06 "LM Large", serif;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* The words of a partner. Only real ones, with permission. */
+.quote { margin: 0; padding-block: 2.5rem; }
+.quote p {
+  max-width: 24ch;
+  font: clamp(1.9rem, 3.7vw, 3.1rem)/1.1 "LM Large", serif;
+}
+.quote cite { display: block; padding-top: 0.9rem; font-style: normal; }
+
+@media (min-width: 60rem) {
+  .project { grid-template-columns: 1fr 1fr; align-items: center; }
+}

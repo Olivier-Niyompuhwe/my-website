@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building blocks for my website</title>
+  <link rel="stylesheet" href="../public/style.css">
+</head>
+<body>
+<!--
+  HOW TO USE THIS PAGE
+
+  1. Open it in the browser to see the blocks.
+  2. In this file, copy one block: everything between COPY and END.
+  3. In public/index.html, look for the word ADD (Ctrl + F).
+     Paste the block at the place with the same number.
+  4. Change the words. Save. Reload the page.
+
+  To hide something without losing it, write the word hidden in its
+  first tag: <li hidden>. Delete the word, and it is back.
+-->
+  <main>
+
+    <section>
+      <h2>Block 1: an offer</h2>
+      <ul class="offers">
+        <!-- COPY block 1 -->
+          <li>
+            <h3>Say what people can ask you for</h3>
+            <p>One or two sentences on how you do it. Then the proof, and
+              the pen underlines it: <u>a number or a name</u>.</p>
+          </li>
+        <!-- END block 1 -->
+      </ul>
+    </section>
+
+    <section>
+      <h2>Block 2: work, before and after</h2>
+      <!-- COPY block 2 -->
+      <article class="turn">
+        <p class="before">The technical text: methods, data, models and
+          numbers, in the words of a specialist. Two to four lines.</p>
+        <div class="after">
+          <h4>The one sentence that a busy person must remember.</h4>
+          <p>What you did, with whom, and why it matters.
+            <a href="https://example.com">Read more</a></p>
+        </div>
+      </article>
+      <!-- END block 2 -->
+    </section>
+
+    <section>
+      <h2>Block 3: a project with a picture</h2>
+      <!-- COPY block 3 -->
+      <article class="project">
+        <img src="../public/images/share.png" width="1200" height="630"
+          alt="Describe the picture in one sentence">
+        <div>
+          <h3>What the project shows, in one sentence.</h3>
+          <p>For your first dashboard, for example. What question does it
+            answer? Which data does it use?
+            <a href="https://example.com">Open it</a> or
+            <a href="https://example.com">read the code</a></p>
+        </div>
+      </article>
+      <!-- END block 3. In public/index.html, write images/name.jpg -->
+    </section>
+
+    <section>
+      <h2>Block 4: a book for the pile</h2>
+      <ol class="pile">
+        <!-- COPY block 4 -->
+          <li class="soon" style="--w: 88%"><b>Title of the book</b>
+            <span>Publisher, in preparation</span></li>
+        <!-- END block 4. When it is published: delete class="soon" -->
+          <li style="--w: 95%"><b>The same block without the word soon</b>
+            <span>Publisher, 2028</span></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Block 5: a publication</h2>
+      <ol class="list">
+        <!-- COPY block 5 -->
+          <li><time>2028</time> <a href="https://doi.org/">Title of the
+            paper or chapter</a>. <b>Niyompuhwe, O.</b>, Name, N. Journal
+            or publisher.</li>
+        <!-- END block 5 -->
+      </ol>
+    </section>
+
+    <section>
+      <h2>Block 6: a job or a study</h2>
+      <ol class="cv">
+        <!-- COPY block 6 -->
+          <li><b>Title of the job</b> <i>since January 2028</i>
+            <span>Institution, country</span></li>
+        <!-- END block 6 -->
+      </ol>
+    </section>
+
+    <section>
+      <h2>Block 7: a conference or a training</h2>
+      <ol class="cv">
+        <!-- COPY block 7 -->
+            <li><b><a href="https://example.com">Name of the
+              event</a></b> <i>May 2028</i>
+              <span>My talk: its subject, city</span></li>
+        <!-- END block 7. No website? Delete <a ...> and </a> -->
+      </ol>
+    </section>
+
+    <!-- COPY block 8 -->
+    <section id="data">
+      <h2>Block 8: a new section</h2>
+      <p>Put any other block in here. Change the id, and add a link to the
+        menu at the top: &lt;a href="#data"&gt;Data&lt;/a&gt;</p>
+    </section>
+    <!-- END block 8 -->
+
+    <section>
+      <h2>Block 9: the words of a partner</h2>
+      <!-- COPY block 9 -->
+      <blockquote class="quote">
+        <p>“A real sentence that a real person wrote about you.”</p>
+        <cite>Name, role, institution</cite>
+      </blockquote>
+      <!-- END block 9. Ask for permission first. Never invent one. -->
+    </section>
+  </main>
+  <footer></footer>
+</body>
+</html>
