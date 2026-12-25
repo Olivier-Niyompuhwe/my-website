@@ -1,5 +1,5 @@
 /* What visitors can do on this page.
-   1. The rain        2. The chart       3. Your turn
+   1. Snow and rain   2. The chart       3. Your turn
    4. Lines that draw themselves         5. The books
    Without this file the website still works: it only stands still. */
 
@@ -29,10 +29,25 @@ const ANSWERS = [
 ];
 
 
-/* 1. THE RAIN. It follows the year as you scroll. It splashes on the
-      boxes, and in the empty white the mouse is an umbrella. */
+/* 1. SNOW AND RAIN. They take turns. In the empty white, the mouse is an
+      umbrella. You can change these four: */
 
-const weather = { month: 0, chosen: null, on: !calm, snowUntil: 0 };
+const SKY = "season";  /* "season", "both", "snow", "rain" or "nothing" */
+const TURN = 30;       /* after how many seconds do they change? */
+const SPEED = 1;       /* 0.5 is half as fast, 2 is twice as fast */
+const AMOUNT = 1;      /* 0.5 is half as much, 2 is twice as much */
+
+/* "season": snow and rain from 18 December to 6 January, then only rain */
+const date = (new Date().getMonth() + 1) * 100 + new Date().getDate();
+const TURNS = SKY === "both" || (SKY === "season" && (date >= 1218 || date <= 106));
+
+/* The rain follows the year as you scroll: January at the top. */
+const weather = { month: 0, chosen: null, on: !calm && SKY !== "nothing",
+  snowUntil: 0, start: 0 };
+
+/* Is it snowing now, or raining? */
+const snowing = () => SKY === "snow" || performance.now() < weather.snowUntil
+  || (TURNS && (performance.now() - weather.start) / 1000 % (2 * TURN) < TURN);
 
 {
   const canvas = document.createElement("canvas");
@@ -42,6 +57,7 @@ const weather = { month: 0, chosen: null, on: !calm, snowUntil: 0 };
   const pen = canvas.getContext("2d");
   const drops = [];
   const splashes = [];
+  const resting = [];
   const mouse = { x: -999, y: -999, open: 0, dry: false };
   let width, height, edge, boxes = [], last = 0, storm = 1.6;
 
@@ -70,23 +86,30 @@ const weather = { month: 0, chosen: null, on: !calm, snowUntil: 0 };
     y: anywhere ? Math.random() * height : -30 - Math.random() * height * 0.4,
     near: Math.random(), /* 0 is far away, 1 is close */
     turn: Math.random() * 6,
+    snow: snowing(),
   });
 
   const paint = (now) => {
     const time = Math.min(0.05, (now - last) / 1000);
     last = now;
-    const snow = now < weather.snowUntil;
+    const bell = now < weather.snowUntil; /* the Christmas bell brings more snow */
+    const season = snowing();
     const month = weather.chosen ?? weather.month;
     storm = Math.max(1, storm - time * 0.18);
-    const wanted = !weather.on ? 0 : Math.round(
-      (snow ? 110 : RAIN[month] * 1.7) * storm * (width * height) / 1000000);
+    const much = season ? (bell ? 230 : 110) : RAIN[month] * 1.7;
+    const wanted = !weather.on && !(bell && SKY === "nothing") ? 0 : Math.round(
+      much * AMOUNT * storm * (width * height) / 1000000);
 
-    while (drops.length < wanted) drops.push(drop(last < 3000));
+    const empty = !drops.length;
+    while (drops.length < wanted) drops.push(drop(empty));
+    /* Somebody stopped it: clear the sky within a second */
+    if (!wanted) drops.length = Math.floor(drops.length * 0.93);
     pen.clearRect(0, 0, width, height);
 
     for (let i = drops.length - 1; i >= 0; i--) {
       const d = drops[i];
-      const speed = snow ? 45 + d.near * 55 : 420 + d.near * 520;
+      const snow = d.snow;
+      const speed = SPEED * (snow ? 40 + d.near * 50 : 110 + d.near * 140);
       const before = d.y;
       d.y += speed * time;
       d.x += snow ? Math.sin(now / 900 + d.turn) * 0.5 : -speed * time * 0.1;
@@ -106,7 +129,7 @@ const weather = { month: 0, chosen: null, on: !calm, snowUntil: 0 };
       if (d.near > 0.35) {
         for (const box of boxes) {
           if (before <= box.top && d.y >= box.top && d.x > box.left && d.x < box.right) {
-            if (!snow) splash(d.x, box.top, 2);
+            if (snow) rest(d, box.top, now); else splash(d.x, box.top, 2);
             landed = true;
           }
         }
@@ -125,17 +148,24 @@ const weather = { month: 0, chosen: null, on: !calm, snowUntil: 0 };
       pen.lineWidth = 0.7 + d.near * 1.1;
       pen.beginPath();
       if (snow) {
-        const arm = 2.5 + d.near * 4.5;
-        for (let k = 0; k < 3; k++) {
-          const a = d.turn + now / 4000 + k * Math.PI / 3;
-          pen.moveTo(d.x - Math.cos(a) * arm, d.y - Math.sin(a) * arm);
-          pen.lineTo(d.x + Math.cos(a) * arm, d.y + Math.sin(a) * arm);
-        }
+        flake(d.x, d.y, 2.5 + d.near * 4.5, d.turn + now / 4000);
       } else {
         const long = 9 + d.near * 20;
         pen.moveTo(d.x + long * 0.1, d.y - long);
         pen.lineTo(d.x, d.y);
       }
+      pen.stroke();
+    }
+
+    /* The flakes that landed: they stay four seconds and melt */
+    for (let i = resting.length - 1; i >= 0; i--) {
+      const r = resting[i];
+      r.age += time / 4;
+      if (r.age > 1) { resting.splice(i, 1); continue; }
+      pen.strokeStyle = `rgba(0, 51, 153, ${0.5 * Math.min(1, 2 - 2 * r.age)})`;
+      pen.lineWidth = 1.3;
+      pen.beginPath();
+      flake(r.x, r.y - scrollY, r.arm, r.turn);
       pen.stroke();
     }
 
@@ -159,6 +189,21 @@ const weather = { month: 0, chosen: null, on: !calm, snowUntil: 0 };
     if (mouse.open > 0.05) umbrella();
     requestAnimationFrame(paint);
   };
+
+  function flake(x, y, arm, turn) {
+    for (let k = 0; k < 3; k++) {
+      const a = turn + k * Math.PI / 3;
+      pen.moveTo(x - Math.cos(a) * arm, y - Math.sin(a) * arm);
+      pen.lineTo(x + Math.cos(a) * arm, y + Math.sin(a) * arm);
+    }
+  }
+
+  function rest(d, y, now) {
+    if (resting.length > 120) return;
+    const arm = 2.5 + d.near * 4.5;
+    resting.push({ x: d.x, y: y + scrollY - arm * 0.6, arm, age: 0,
+      turn: d.turn + now / 4000 });
+  }
 
   function splash(x, y, many) {
     for (let k = 0; k < many && splashes.length < 160; k++) {
@@ -206,28 +251,37 @@ const weather = { month: 0, chosen: null, on: !calm, snowUntil: 0 };
   document.addEventListener("pointerleave", () => { mouse.dry = false; });
   if (!calm) requestAnimationFrame(paint);
 
-  /* The small note at the edge: which month is it? */
+  /* The small note at the edge, and the same note below the table */
   const note = find(".weather");
-  if (note && !calm) {
-    note.hidden = false;
+  const line = find(".sky-note");
+  const SNOW = "Snow in Kigali? Only on this page.";
+  if (note && line && !calm && SKY !== "nothing") {
+    note.hidden = line.hidden = false;
+    if (SKY === "snow") find("span", line).textContent = SNOW;
     const label = find("span", note);
     let shown = "";
     setInterval(() => {
       const month = weather.chosen ?? weather.month;
-      const text = performance.now() < weather.snowUntil
-        ? "Snow in Kigali? Only today."
+      const text = snowing() ? SNOW
         : `Kigali in ${MONTHS[month]}: ${Math.round(RAIN[month])} mm of rain`;
-      if (text !== shown) label.textContent = shown = text;
+      if (text !== shown) { label.textContent = shown = text; name(); }
     }, 250);
   }
   const stops = all(".stop");
-  const name = () => stops.forEach((button) => {
-    button.textContent = weather.on ? "Stop the rain" : "Let it rain";
-  });
+  function name() {
+    const now = snowing() ? "snow" : "rain";
+    const again = SKY === "snow" || TURNS ? "Let it snow" : "Let it rain";
+    stops.forEach((button) => {
+      button.textContent = weather.on ? `Stop the ${now}` : again;
+    });
+  }
   name();
   stops.forEach((button) => {
-    button.hidden = calm;
-    button.addEventListener("click", () => { weather.on = !weather.on; name(); });
+    button.addEventListener("click", () => {
+      weather.on = !weather.on;
+      if (weather.on) weather.start = performance.now(); /* begin with snow */
+      name();
+    });
   });
 }
 

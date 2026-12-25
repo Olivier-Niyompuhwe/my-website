@@ -1,8 +1,19 @@
-/* CHRISTMAS: the tree, the balls, the bell and the song */
+/* CHRISTMAS: the tree, the balls, the bell and the song.
+   It comes and goes by itself, every year: month, day. */
 
-const LAST_DAY = new Date(2027, 0, 6, 23, 59);
+const FIRST_DAY = [12, 18]; /* 18 December, a week before Christmas */
+const LAST_DAY = [1, 6];    /* 6 January */
 
-if (new Date() <= LAST_DAY) {
+const today = new Date();
+const number = ([month, day]) => month * 100 + day;
+const now = number([today.getMonth() + 1, today.getDate()]);
+
+if (now >= number(FIRST_DAY) || now <= number(LAST_DAY)) {
+  /* In December we wish a good next year, in January a good this year */
+  const year = today.getFullYear() + (today.getMonth() > 5 ? 1 : 0);
+  document.querySelectorAll(".christmas .year")
+    .forEach((place) => { place.textContent = year; });
+
   const part = document.querySelector(".christmas");
   const tree = part.querySelector(".tree");
   const text = tree.querySelector("p");
@@ -57,7 +68,7 @@ if (new Date() <= LAST_DAY) {
 
   /* Sounds: a few pure tones that fade away sound like metal */
   let studio;
-  const tone = (pitch, when, long, loud, metal) => {
+  const tone = (pitch, when, long, loud, metal, out) => {
     studio ??= new AudioContext();
     studio.resume();
     const start = studio.currentTime + when;
@@ -68,7 +79,7 @@ if (new Date() <= LAST_DAY) {
       volume.gain.setValueAtTime(0.0001, start);
       volume.gain.exponentialRampToValueAtTime(loud * share, start + 0.006);
       volume.gain.exponentialRampToValueAtTime(0.0001, start + long / Math.sqrt(times));
-      wave.connect(volume).connect(studio.destination);
+      wave.connect(volume).connect(out ?? studio.destination);
       wave.start(start);
       wave.stop(start + long);
     });
@@ -76,10 +87,15 @@ if (new Date() <= LAST_DAY) {
   const BELL = [[0.5, 0.5], [1, 1], [1.2, 0.6], [1.5, 0.4], [2, 0.7], [2.74, 0.35], [3.76, 0.2]];
   const CHIME = [[1, 1], [2.76, 0.35], [5.4, 0.12]];
 
-  /* "Jingle Bells", J. L. Pierpont, 1857: note and length */
+  /* "Jingle Bells", J. L. Pierpont, 1857: note and length. Two rounds,
+     then it stops by itself. */
   const NOTES = { C: 523.25, D: 587.33, E: 659.26, F: 698.46, G: 783.99 };
-  const SONG = "E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 "
-    .trim().split(" ").map((n) => [NOTES[n[0]], Number(n.slice(1))]);
+  const SONG = [
+    "E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4",                 /* round one */
+    "F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2",   /* stays open */
+    "E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4",                 /* round two */
+    "F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4",      /* comes home */
+  ].join(" ").split(" ").map((n) => [NOTES[n[0]], Number(n.slice(1))]);
 
   /* The balls: every touch plays the next note */
   let next = 0;
@@ -88,21 +104,43 @@ if (new Date() <= LAST_DAY) {
     next++;
   }));
 
-  /* The whole song: the balls light up one by one */
+  /* The whole song: the balls light up one by one. A second click stops it. */
   const [ringButton, songButton] = part.querySelectorAll(".play button");
   let timers = [];
-  songButton.addEventListener("click", () => {
+  let music = null;
+
+  const stop = () => {
     timers.forEach(clearTimeout);
     timers = [];
+    balls.forEach((ball) => ball.classList.remove("now"));
+    music?.gain.setTargetAtTime(0, studio.currentTime, 0.06);
+    music = null;
+    songButton.textContent = "Play the song";
+  };
+
+  songButton.addEventListener("click", () => {
+    if (music) { stop(); return; }
+    studio ??= new AudioContext();
+    music = studio.createGain();
+    music.connect(studio.destination);
+    songButton.textContent = "Stop the song";
+
     let beat = 0;
     SONG.forEach(([pitch, long], i) => {
       const when = beat * 0.29;
-      const ball = balls[Math.floor(i * balls.length / SONG.length)];
-      tone(pitch, when + 0.05, 1.2, 0.16, CHIME);
+      const ball = balls[Math.floor(i / 2) % balls.length];
+      tone(pitch, when + 0.05, 1.2, 0.16, CHIME, music);
       timers.push(setTimeout(() => ball.classList.add("now"), when * 1000),
         setTimeout(() => ball.classList.remove("now"), when * 1000 + 240));
       beat += long;
     });
+
+    /* The end: a last chord, and all the lights together */
+    const end = (beat - 2) * 0.29;
+    [NOTES.C, NOTES.E, NOTES.G, NOTES.C * 2].forEach((pitch, i) =>
+      tone(pitch, end + 0.05 + i * 0.07, 3, 0.11, CHIME, music));
+    timers.push(setTimeout(() => balls.forEach((ball) => ball.classList.add("now")), end * 1000),
+      setTimeout(stop, end * 1000 + 2800));
   });
 
   /* The bell */

@@ -91,9 +91,10 @@
       assessment of climate hazards</a> by GIZ Rwanda and AIMS RIC, which
       I coordinated.</p>
 
-    <!-- CHRISTMAS STARTS. It hides itself after 6 January 2027.
-         To remove it for good, delete everything from here to
-         CHRISTMAS ENDS. -->
+    <!-- CHRISTMAS STARTS. It shows itself from 18 December to 6 January,
+         every year, and changes the year by itself (see christmas.js).
+         To remove it for good, delete from this line down to the line
+         that says where Christmas ends. -->
     <section id="wishes" class="christmas" hidden>
       <link rel="stylesheet" href="christmas.css">
       <div class="tree">
@@ -110,10 +111,11 @@
           back to climate, coffee and books. We wish every reader
           <mark>good</mark> health, rain at the right time, and very few
           deadlines in</p>
-        <p class="trunk"><mark>2027</mark></p>
+        <p class="trunk"><mark class="year">2027</mark></p>
       </div>
       <div class="wish">
-        <h2>Merry Christmas and a good 2027.</h2>
+        <h2>Merry Christmas and a good <span
+          class="year">2027</span>.</h2>
         <p lang="rw">Noheli nziza n'umwaka mushya muhire.</p>
         <p lang="fr">Joyeux Noël et bonne année.</p>
         <p lang="de">Frohe Weihnachten und ein gutes neues Jahr.</p>
@@ -157,9 +159,10 @@
             June, July, August and September together.</p>
           <p class="source">Twelve public numbers from the World
             Meteorological Organization. One answer.</p>
-          <p class="source">The rain on this page is the same table: January
-            at the top, December at the bottom. <button type="button"
-            class="link stop" hidden>Stop the rain</button></p>
+          <p class="source sky-note" hidden><span>The rain on this page is
+            the same table: January at the top, December at the
+            bottom.</span> <button type="button" class="link stop">Stop the
+            snow</button></p>
         </div>
       </div>
 
@@ -512,9 +515,9 @@
       <a href="files/Olivier-Niyompuhwe-CV.pdf" target="_blank">CV (PDF)</a>
       <span>This is my personal website.</span></p>
   </footer>
-  <!-- The small note at the edge: the month and its rain -->
+  <!-- The small note at the edge, with the button that stops the weather -->
   <p class="weather" hidden><span></span> <button type="button"
-    class="link stop">Stop the rain</button></p>
+    class="link stop">Stop the snow</button></p>
 
   <script src="play.js"></script>
 </body>
