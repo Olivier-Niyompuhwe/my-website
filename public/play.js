@@ -59,16 +59,15 @@ const snowing = () => SKY === "snow" || performance.now() < weather.snowUntil
   const splashes = [];
   const resting = [];
   const mouse = { x: -999, y: -999, open: 0, dry: false };
-  let width, height, edge, boxes = [], last = 0, storm = 1.6;
+  let width, height, sharp, edge, boxes = [], last = 0, storm = 1.6;
 
+  const sharpness = () => Math.min(devicePixelRatio || 1, 2);
   const size = () => {
-    const sharp = Math.min(devicePixelRatio || 1, 2);
+    sharp = sharpness();
     width = innerWidth;
     height = innerHeight;
     canvas.width = width * sharp;
     canvas.height = height * sharp;
-    pen.setTransform(sharp, 0, 0, sharp, 0, 0);
-    pen.lineCap = "round";
     edge = parseFloat(getComputedStyle(find(".menu")).paddingLeft);
   };
 
@@ -104,7 +103,14 @@ const snowing = () => SKY === "snow" || performance.now() < weather.snowUntil
     while (drops.length < wanted) drops.push(drop(empty));
     /* Somebody stopped it: clear the sky within a second */
     if (!wanted) drops.length = Math.floor(drops.length * 0.93);
-    pen.clearRect(0, 0, width, height);
+
+    /* A clean sheet for every picture. The browser may forget the scale of the
+       drawing, for example after a pause, so we say it again each time. */
+    if (width !== innerWidth || height !== innerHeight || sharp !== sharpness()) size();
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.clearRect(0, 0, canvas.width, canvas.height);
+    pen.setTransform(sharp, 0, 0, sharp, 0, 0);
+    pen.lineCap = "round";
 
     for (let i = drops.length - 1; i >= 0; i--) {
       const d = drops[i];
