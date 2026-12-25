@@ -1,0 +1,155 @@
+/* CHRISTMAS. When the season is over, delete this file, christmas.js and
+   the part between CHRISTMAS STARTS and CHRISTMAS ENDS in index.html. */
+
+.christmas {
+  --green: #0b5d3b;
+  --gold: #f6bd16;
+  --red: #c8202f;
+  display: grid;
+  gap: 2.5rem 6rem;
+  align-items: center;
+}
+
+/* The tree: a text in the form of a tree */
+.tree {
+  position: relative;
+  width: min(100%, 31rem);
+  margin: 4.5rem auto 0;
+}
+.tree p:first-of-type {
+  height: 36.5rem;
+  background: var(--green);
+  color: #ffffff;
+  font: 0.9375rem/1.42 "LM Small", serif;
+  text-align: justify;
+  hyphens: auto;
+  text-wrap: wrap;
+  clip-path: polygon(50% 0, 77% 31%, 64% 31%, 89% 60%, 73% 60%, 100% 91%,
+    57% 91%, 57% 100%, 43% 100%, 43% 91%, 0 91%, 27% 60%, 11% 60%, 36% 31%,
+    23% 31%);
+}
+.tree p:first-of-type::before { content: ""; }
+.tree p:first-of-type::before, .tree .right {
+  float: left;
+  width: 50%;
+  height: 100%;
+  shape-outside: polygon(0 0, 88% 0, 88% 5%, 57% 29.5%, 57% 31%, 77% 31%,
+    33% 58%, 33% 60%, 59% 60%, 13% 88%, 13% 91%, 100% 91%, 100% 100%, 0 100%);
+}
+.tree .right {
+  float: right;
+  shape-outside: polygon(100% 0, 12% 0, 12% 5%, 43% 29.5%, 43% 31%, 23% 31%,
+    67% 58%, 67% 60%, 41% 60%, 87% 88%, 87% 91%, 0 91%, 0 100%, 100% 100%);
+}
+.tree .trunk {
+  position: absolute;
+  bottom: 1rem;
+  left: 0;
+  width: 100%;
+  color: #ffffff;
+  font: 700 1.0625rem/1 "LM", serif;
+  text-align: center;
+}
+.tree mark { font-weight: 700; }
+.tree mark::after, .draws .tree mark::after {
+  inset: -0.35em -0.5em;
+  background-image: url("images/ring-gold.svg");
+}
+
+/* The star and the balls */
+.star {
+  position: absolute;
+  z-index: 1;
+  top: -3.6rem;
+  left: calc(50% - 2.6rem);
+  width: 5.2rem;
+}
+.ball {
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin: -0.1em 0.1em;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: var(--red);
+  vertical-align: -0.12em;
+  cursor: pointer;
+  animation: shine 2.4s ease-in-out infinite;
+}
+.ball:nth-of-type(3n + 1) { background: var(--gold); animation-delay: -0.8s; }
+.ball:nth-of-type(3n + 2) { background: #ffffff; animation-delay: -1.6s; }
+.ball:hover, .ball.now { transform: scale(1.7); }
+@keyframes shine {
+  50% { box-shadow: 0 0 0 0.22em rgba(255, 255, 255, 0.35); filter: brightness(1.15); }
+}
+
+/* The wish */
+.wish h2 {
+  padding: 0 0 1.5rem;
+  border: 0;
+  font: clamp(2.9rem, 6.5vw, 5.75rem)/1 "LM Large", serif;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.wish p { font-size: 1.3125rem; }
+.wish .play {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+  padding-top: 1.75rem;
+}
+.wish button { font-size: 1.1875rem; font-family: inherit; cursor: pointer; }
+.wish .button { border: 0; background: var(--red); }
+.wish .button:hover { background: var(--green); }
+
+/* The bell hangs from the top of the page */
+.bell {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: var(--side);
+  width: 6.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pen);
+  font: italic 1.0625rem/1 "LM", serif;
+  cursor: pointer;
+}
+.bell svg { display: block; width: 100%; overflow: visible; }
+.bell g { transform-origin: 60px 0; }
+.bell .tongue { transform-origin: 60px 100px; }
+.bell g.hang { animation: breeze 4s ease-in-out infinite; }
+.bell.rings g.hang { animation: ring 2.4s ease-in-out; }
+.bell.rings .tongue { animation: tongue 2.4s ease-in-out; }
+@keyframes breeze { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes ring {
+  0%, 100% { transform: rotate(0); }
+  10% { transform: rotate(17deg); } 25% { transform: rotate(-15deg); }
+  40% { transform: rotate(12deg); } 55% { transform: rotate(-8deg); }
+  70% { transform: rotate(5deg); } 85% { transform: rotate(-2deg); }
+}
+@keyframes tongue {
+  0%, 100% { transform: rotate(0); }
+  12% { transform: rotate(-24deg); } 28% { transform: rotate(22deg); }
+  44% { transform: rotate(-16deg); } 60% { transform: rotate(11deg); }
+}
+
+@media (max-width: 35.99rem) {
+  .tree p:first-of-type { font-size: 0.75rem; }
+}
+@media (min-width: 60rem) and (max-width: 77.99rem) {
+  .tree p:first-of-type { font-size: 0.8125rem; }
+}
+@media (min-width: 60rem) {
+  .christmas { grid-template-columns: 1fr 1.12fr; }
+}
+/* No room for the bell beside the name */
+@media (max-width: 79.99rem) { .bell { width: 5rem; font-size: 0.9375rem; } }
+@media (max-width: 63.99rem) { .bell { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ball, .bell g.hang, .bell.rings g.hang, .bell.rings .tongue { animation: none; }
+}

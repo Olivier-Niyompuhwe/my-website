@@ -1,0 +1,139 @@
+/* CHRISTMAS: the tree, the balls, the bell and the song */
+
+const LAST_DAY = new Date(2027, 0, 6, 23, 59);
+
+if (new Date() <= LAST_DAY) {
+  const part = document.querySelector(".christmas");
+  const tree = part.querySelector(".tree");
+  const text = tree.querySelector("p");
+  part.hidden = false;
+
+  /* The star, drawn with the blue pen */
+  tree.insertAdjacentHTML("afterbegin", `
+    <svg class="star" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 5L62 36L95 39L69 60L78 93L50 74L22 92L31 60L5 38L38 36Z"
+        fill="#f6bd16" stroke="#003399" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M51 8L64 35L93 40" fill="none" stroke="#003399"
+        stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`);
+  const right = document.createElement("i");
+  right.className = "right";
+  text.prepend(right);
+
+  /* A ball after every sixth word */
+  let count = 0;
+  for (const node of [...text.childNodes]) {
+    if (node.nodeType !== 3) continue;
+    const pieces = document.createDocumentFragment();
+    for (const bit of node.textContent.split(/(\s+)/)) {
+      pieces.append(bit);
+      if (bit.trim() && ++count % 6 === 0) {
+        const ball = document.createElement("button");
+        ball.type = "button";
+        ball.className = "ball";
+        ball.tabIndex = -1;
+        ball.setAttribute("aria-hidden", "true");
+        pieces.append(" ", ball);
+      }
+    }
+    node.replaceWith(pieces);
+  }
+  const balls = [...text.querySelectorAll(".ball")];
+
+  /* The tree grows until the whole text fits into it */
+  const grow = () => {
+    const end = document.createRange();
+    end.selectNodeContents(text);
+    end.setStart(text, text.childNodes.length - 1);
+    for (let high = 26; high < 70; high += 0.5) {
+      text.style.height = `${high}rem`;
+      const box = text.getBoundingClientRect();
+      const lines = [...end.getClientRects()].filter((line) => line.width);
+      if (Math.max(...lines.map((line) => line.bottom)) - box.top < box.height * 0.905) break;
+    }
+  };
+  document.fonts.ready.then(grow);
+  addEventListener("resize", grow);
+
+  /* Sounds: a few pure tones that fade away sound like metal */
+  let studio;
+  const tone = (pitch, when, long, loud, metal) => {
+    studio ??= new AudioContext();
+    studio.resume();
+    const start = studio.currentTime + when;
+    metal.forEach(([times, share]) => {
+      const wave = studio.createOscillator();
+      const volume = studio.createGain();
+      wave.frequency.value = pitch * times;
+      volume.gain.setValueAtTime(0.0001, start);
+      volume.gain.exponentialRampToValueAtTime(loud * share, start + 0.006);
+      volume.gain.exponentialRampToValueAtTime(0.0001, start + long / Math.sqrt(times));
+      wave.connect(volume).connect(studio.destination);
+      wave.start(start);
+      wave.stop(start + long);
+    });
+  };
+  const BELL = [[0.5, 0.5], [1, 1], [1.2, 0.6], [1.5, 0.4], [2, 0.7], [2.74, 0.35], [3.76, 0.2]];
+  const CHIME = [[1, 1], [2.76, 0.35], [5.4, 0.12]];
+
+  /* "Jingle Bells", J. L. Pierpont, 1857: note and length */
+  const NOTES = { C: 523.25, D: 587.33, E: 659.26, F: 698.46, G: 783.99 };
+  const SONG = "E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 "
+    .trim().split(" ").map((n) => [NOTES[n[0]], Number(n.slice(1))]);
+
+  /* The balls: every touch plays the next note */
+  let next = 0;
+  balls.forEach((ball) => ball.addEventListener("click", () => {
+    tone(SONG[next % SONG.length][0], 0, 1.4, 0.16, CHIME);
+    next++;
+  }));
+
+  /* The whole song: the balls light up one by one */
+  const [ringButton, songButton] = part.querySelectorAll(".play button");
+  let timers = [];
+  songButton.addEventListener("click", () => {
+    timers.forEach(clearTimeout);
+    timers = [];
+    let beat = 0;
+    SONG.forEach(([pitch, long], i) => {
+      const when = beat * 0.29;
+      const ball = balls[Math.floor(i * balls.length / SONG.length)];
+      tone(pitch, when + 0.05, 1.2, 0.16, CHIME);
+      timers.push(setTimeout(() => ball.classList.add("now"), when * 1000),
+        setTimeout(() => ball.classList.remove("now"), when * 1000 + 240));
+      beat += long;
+    });
+  });
+
+  /* The bell */
+  const bell = document.createElement("button");
+  bell.type = "button";
+  bell.className = "bell";
+  bell.innerHTML = `
+    <svg viewBox="0 0 120 186" aria-hidden="true">
+      <g class="hang" stroke="#003399" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M60 -20C59 12 61 32 60 58"/>
+        <g class="tongue"><path d="M60 110L60 158"/><circle cx="60" cy="163" r="9" fill="#f6bd16"/></g>
+        <path fill="#f6bd16" d="M60 66C41 66 34 82 32 104C30 127 24 138 10 150C40 158 80 158 110 150C96 138 90 127 88 104C86 82 79 66 60 66Z"/>
+        <path stroke="#ffffff" stroke-width="5" d="M45 84C41 95 40 108 39 119"/>
+        <path stroke-width="2" d="M29 131C50 137 71 137 92 130"/>
+        <path fill="#c8202f" d="M60 66C48 50 28 48 27 60C26 72 47 73 60 66C73 73 94 71 93 59C92 47 72 50 60 66Z"/>
+        <path fill="#c8202f" d="M53 62C56 58 64 58 67 62C69 68 64 73 60 73C55 73 51 68 53 62Z"/>
+      </g>
+    </svg>ring me`;
+  document.body.append(bell);
+
+  const ring = () => {
+    bell.classList.remove("rings");
+    void bell.offsetWidth;
+    bell.classList.add("rings");
+    [0, 0.62, 1.24].forEach((when, i) => tone(622, when, 3.2, 0.2 / (i + 1), BELL));
+    /* The rain becomes snow for half a minute */
+    if (typeof weather === "object") weather.snowUntil = performance.now() + 30000;
+  };
+  ringButton.addEventListener("click", ring);
+  bell.addEventListener("click", () => {
+    ring();
+    setTimeout(() => part.scrollIntoView({ behavior: "smooth", block: "center" }), 1100);
+  });
+}
