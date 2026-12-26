@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Building blocks for my website</title>
   <link rel="stylesheet" href="../public/style.css">
+  <style>.paper[hidden] { display: block !important; max-width: 34rem; }</style>
 </head>
 <body>
 <!--
@@ -126,6 +127,35 @@
         <cite>Name, role, institution</cite>
       </blockquote>
       <!-- END block 9. Ask for permission first. Never invent one. -->
+    </section>
+
+    <section>
+      <h2>Block 10: a study on the first screen</h2>
+      <p>Its dot appears by itself. Circle whole words with &lt;mark&gt;. Read one
+        after the other, the circled words must make your sentence. Keep the
+        text below 140 words, and the sentence at about ten.</p>
+      <!-- COPY block 10 -->
+      <article class="paper" hidden>
+        <h2>The title of my study</h2>
+        <div class="columns">
+          <p><b>Abstract.</b> What did you study, where and when? Here, one
+            <mark>short</mark> text explains it.</p>
+          <p><b>1 Method.</b> How did you do it? A formula is welcome, but
+            you can also delete the next line</p>
+          <p class="formula"><i>y</i> = <i>f</i> ( <i>x</i> ).
+            <span>(1)</span></p>
+          <p><b>2 Results.</b> What did you find? Real numbers only. Long
+            <mark>sentences</mark> are skipped. Clear ones <mark>are
+            read</mark>.</p>
+          <p><b>3 Outlook.</b> What should people do now?
+            <mark>Write one</mark> thing.</p>
+        </div>
+        <p class="says">Short sentences are read. <span>Write one.</span></p>
+        <p class="credit">The long text was written for this page from my
+          article on <a href="https://doi.org/10.1234/example"
+          target="_blank">its subject</a>, name of the journal, 2027.</p>
+      </article>
+      <!-- END block 10. The words in <span> get the pen line. -->
     </section>
   </main>
   <footer></footer>

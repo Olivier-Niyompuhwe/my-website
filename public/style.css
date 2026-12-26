@@ -117,6 +117,45 @@ section > h2 + p, section > h2 + ul, section > h2 + ol { padding-top: 1.5rem; }
 }
 .menu a:hover { color: var(--pen); text-decoration: underline; }
 
+/* EN | FR | DE, at the top right */
+.language { display: flex; margin-left: auto; margin-right: -0.5rem; }
+.language a { position: relative; padding-inline: 0.95rem; }
+.language a + a::before {
+  content: "";
+  position: absolute;
+  top: 0.85rem;
+  bottom: 0.85rem;
+  left: 0;
+  border-left: 1px solid var(--line);
+}
+/* The pen circles the language of the page */
+.language [aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: 0.32rem 0.2rem 0.3rem;
+  background: url("images/ring1.svg") 0 0 / 100% 100%;
+}
+/* While the bell hangs at the right, the languages stand beside it */
+@media (min-width: 64rem) { body:has(.bell) .menu { padding-right: calc(var(--side) + 7.5rem); } }
+
+/* Another language is on its way: no English for a moment (2 s at most) */
+.wait body { animation: wait 2s step-end; }
+@keyframes wait { from { opacity: 0; } }
+
+:root:not([lang="en"]) .tree b { white-space: nowrap; }
+
+/* "macht hieraus" is longer than "turns this": more room on a small phone */
+@media (max-width: 29.99rem) {
+  :root:not([lang="en"]) .dots button { width: 1.4rem; }
+  /* Long words: no straight right edge, or the gaps get too wide */
+  :root:not([lang="en"]) .columns p:not(.formula) { text-align: start; }
+}
+@media (max-width: 23.5rem) {
+  :root:not([lang="en"]) :is(h1 span, .into) { font-size: 0.8em; }
+  :root:not([lang="en"]) .dots { bottom: calc(100% + 1.2rem); }
+}
+@media (max-width: 21rem) { :root:not([lang="en"]) .dots button { width: 1.15rem; } }
+
 .opening {
   position: relative;
   display: grid;
@@ -169,6 +208,10 @@ mark::after {
   animation: draw 0.45s ease-out both;
   animation-delay: calc(0.5s + var(--i, 0) * 0.35s);
 }
+/* On the papers: room for the pen around whole words, no line break inside,
+   and the comma stays at its word */
+.paper mark { display: inline; margin-inline: 0.46em; white-space: nowrap; }
+.paper mark::after { inset: -0.04em -0.6em -0.03em; }
 mark:nth-of-type(2)::after { background-image: url("images/ring2.svg"); }
 mark:nth-of-type(3)::after { background-image: url("images/ring3.svg"); }
 @keyframes draw {
@@ -177,13 +220,13 @@ mark:nth-of-type(3)::after { background-image: url("images/ring3.svg"); }
 }
 
 /* The sentence */
-.plain > p {
+.says {
   --size: clamp(2.9rem, 6.5vw, 5.75rem);
   font: calc(var(--size) * var(--fit, 1))/1 "LM Large", serif;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
-.plain > p span {
+.says span {
   display: block;
   width: fit-content;
   padding-bottom: 0.13em;
@@ -205,6 +248,89 @@ mark:nth-of-type(3)::after { background-image: url("images/ring3.svg"); }
 }
 .button:hover { background: var(--pen); }
 .credit { padding: 0 var(--side); color: var(--soft); font-size: 1rem; }
+
+/* Several studies lie on top of each other. Only one is visible. */
+.papers, .sentences, .credits { display: grid; }
+.sentences { align-items: start; }
+.papers > *, .sentences > *, .credits > * { grid-area: 1 / 1; min-width: 0; }
+.waiting { visibility: hidden; }
+.waiting mark::after { animation: none; }
+.left { position: relative; }
+
+/* The dots: one for each study, right after "turns this" */
+.dots {
+  position: absolute;
+  right: -0.1rem;
+  bottom: calc(100% + 1.45rem);
+  display: flex;
+  align-items: center;
+}
+.dots button {
+  position: relative;
+  width: 1.6rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.dots button::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 0.45rem - 2px);
+  left: calc(50% - 0.45rem - 2px);
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid var(--pen);
+  border-radius: 48% 52% 50% 50% / 52% 48% 52% 48%;
+  background: #ffffff;
+  transition: background-color 0.3s, transform 0.3s;
+}
+.dots button:hover::before { background: var(--marker); }
+.dots [aria-current="true"]::before,
+.dots [aria-current="true"]:hover::before {
+  background: var(--pen);
+  transform: scale(1.2);
+}
+
+/* The last one stops and starts the change */
+.dots .hold::before, .dots .hold:hover::before {
+  top: calc(50% - 0.4rem);
+  left: calc(50% - 0.28rem);
+  width: 0.62rem;
+  height: 0.8rem;
+  border-width: 0 3px;
+  border-radius: 0;
+  background: none;
+}
+.dots .hold.off::before {
+  width: 0;
+  height: 0;
+  border-width: 0.42rem 0 0.42rem 0.7rem;
+  border-color: transparent transparent transparent var(--pen);
+}
+@media (min-width: 30rem) {
+  .dots { right: -0.35rem; }
+  .dots button { width: 1.95rem; }
+}
+@media (min-width: 60rem) and (max-width: 75rem) { .dots button { width: 1.5rem; } }
+@media (max-width: 22rem) { .dots button { width: 1.3rem; } }
+
+/* A new sheet comes in, the old one goes */
+.leaving { animation: leave 0.35s ease-in both; }
+.arriving { animation: arrive 0.45s ease-out both; }
+.arriving mark::after { animation-delay: calc(0.75s + var(--i, 0) * 0.3s); }
+.says .w {
+  opacity: 0;
+  font-style: normal;
+  animation: appear 0.35s calc(0.85s + var(--i) * 0.3s) ease-out forwards;
+}
+.says.new span { animation: line 0.5s calc(1.15s + var(--last) * 0.3s) ease-out both; }
+.arrow.again { animation: draw 0.5s 0.45s ease-out both; }
+@keyframes leave { to { opacity: 0; transform: translateX(-3rem) rotate(-2deg); } }
+@keyframes arrive { from { opacity: 0; transform: translateX(3rem) rotate(2deg); } }
+@keyframes appear { to { opacity: 1; } }
+@keyframes line { from { background-size: 0 0.17em; } }
 
 /* On a phone: paper, arrow down, sentence */
 .arrow {
@@ -236,7 +362,7 @@ mark:nth-of-type(3)::after { background-image: url("images/ring3.svg"); }
 /* Some people feel ill when things move. Respect their setting. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  mark::after { animation: none; }
+  mark::after, .leaving, .arriving, .arrow.again, .says.new span { animation: none; }
 }
 
 
@@ -544,16 +670,16 @@ footer h2 {
 .word.on::after {
   content: "";
   position: absolute;
-  inset: -0.3em -0.45em;
+  inset: -0.1em -0.42em;
   background: var(--ring) 0 0 / 100% 100%;
   animation: draw 0.3s ease-out both;
   pointer-events: none;
 }
-.plain .empty { color: var(--line); }
+.says.empty { color: var(--line); }
 
 /* On a phone, the sentence stays in sight while you choose */
 @media (max-width: 59.99rem) {
-  .yours + .try {
+  .busy .try {
     position: sticky;
     z-index: 2;
     bottom: 0;
@@ -562,7 +688,7 @@ footer h2 {
     border-top: 1px solid var(--pen);
     background: #ffffff;
   }
-  .yours + .try p { order: -1; color: var(--ink); font-size: 1.25rem; }
+  .busy .try p { order: -1; color: var(--ink); font-size: 1.25rem; }
 }
 
 /* The table becomes a chart */
@@ -663,4 +789,4 @@ footer h2 {
 .draws .shelf.seen .pile li:nth-last-child(n + 6) { transition-delay: 0s, 0s, 0.6s, 0.6s; }
 .found { background: var(--marker); }
 
-@media print { .sky, .weather, .try { display: none !important; } }
+@media print { .sky, .weather, .try, .dots, .language { display: none !important; } }

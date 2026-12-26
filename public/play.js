@@ -1,5 +1,5 @@
 /* What visitors can do on this page.
-   1. Snow and rain   2. The chart       3. Your turn
+   1. Snow and rain   2. The chart       3. Your studies, your turn
    4. Lines that draw themselves         5. The books
    Without this file the website still works: it only stands still. */
 
@@ -7,8 +7,11 @@ const find = (what, where = document) => where.querySelector(what);
 const all = (what, where = document) => [...where.querySelectorAll(what)];
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
-  "August", "September", "October", "November", "December"];
+/* The texts in the language of the page: see languages.js */
+const say = window.say ?? ((text) => text);
+
+const MONTHS = say("January February March April May June July August "
+  + "September October November December").split(" ");
 
 /* The numbers of the table, and one true sentence for each month */
 const RAIN = [76.9, 91.0, 114.2, 154.2, 88.1, 18.6,
@@ -73,7 +76,7 @@ const snowing = () => SKY === "snow" || performance.now() < weather.snowUntil
 
   /* Where can a drop land? */
   const look = () => {
-    boxes = all(".paper, .button, .portrait, .bars, .example table, .pile li")
+    boxes = all(".papers, .button, .portrait, .bars, .example table, .pile li")
       .map((box) => box.getBoundingClientRect())
       .filter((box) => box.width && box.bottom > 0 && box.top < height);
     const way = scrollY / Math.max(1, document.body.scrollHeight - height);
@@ -260,7 +263,7 @@ const snowing = () => SKY === "snow" || performance.now() < weather.snowUntil
   /* The small note at the edge, and the same note below the table */
   const note = find(".weather");
   const line = find(".sky-note");
-  const SNOW = "Snow in Kigali? Only on this page.";
+  const SNOW = say("Snow in Kigali? Only on this page.");
   if (note && line && !calm && SKY !== "nothing") {
     note.hidden = line.hidden = false;
     if (SKY === "snow") find("span", line).textContent = SNOW;
@@ -269,16 +272,17 @@ const snowing = () => SKY === "snow" || performance.now() < weather.snowUntil
     setInterval(() => {
       const month = weather.chosen ?? weather.month;
       const text = snowing() ? SNOW
-        : `Kigali in ${MONTHS[month]}: ${Math.round(RAIN[month])} mm of rain`;
+        : say("Kigali in MONTH: NUMBER mm of rain")
+          .replace("MONTH", MONTHS[month]).replace("NUMBER", Math.round(RAIN[month]));
       if (text !== shown) { label.textContent = shown = text; name(); }
     }, 250);
   }
   const stops = all(".stop");
   function name() {
-    const now = snowing() ? "snow" : "rain";
+    const stop = snowing() ? "Stop the snow" : "Stop the rain";
     const again = SKY === "snow" || TURNS ? "Let it snow" : "Let it rain";
     stops.forEach((button) => {
-      button.textContent = weather.on ? `Stop the ${now}` : again;
+      button.textContent = say(weather.on ? stop : again);
     });
   }
   name();
@@ -304,21 +308,21 @@ const snowing = () => SKY === "snow" || performance.now() < weather.snowUntil
     bars.hidden = true;
     bars.innerHTML = RAIN.map((mm, i) => `
       <button type="button" style="--h: ${(mm / most).toFixed(3)}; --i: ${i}"
-        aria-label="${MONTHS[i]}, ${Math.round(mm)} millimetres">
-        <b>${Math.round(mm)}</b><i></i><span>${MONTHS[i].slice(0, 3)}</span>
+        aria-label="${MONTHS[i]}, ${Math.round(mm)} ${say("millimetres")}">
+        <b>${Math.round(mm)}</b><i></i><span>${all("th", table)[i].textContent}</span>
       </button>`).join("");
     table.after(bars);
 
     const change = document.createElement("button");
     change.type = "button";
     change.className = "link";
-    change.textContent = "Turn the table into a chart";
+    change.textContent = say("Turn the table into a chart");
     bars.after(change);
 
     const buttons = all("button", bars);
     const choose = (i, rain = true) => {
       buttons.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
-      answer.textContent = ANSWERS[i];
+      answer.textContent = say(ANSWERS[i]);
       weather.chosen = rain ? i : null;
     };
     buttons.forEach((button, i) => {
@@ -334,7 +338,7 @@ const snowing = () => SKY === "snow" || performance.now() < weather.snowUntil
       /* The title of the table stays, the numbers go */
       table.classList.toggle("only-title", chart);
       bars.hidden = !chart;
-      change.textContent = chart ? "Back to the table" : "Turn the table into a chart";
+      change.textContent = say(chart ? "Back to the table" : "Turn the table into a chart");
       choose(3, false);
     });
     addEventListener("scroll", () => { weather.chosen = null; }, { passive: true });
@@ -342,125 +346,246 @@ const snowing = () => SKY === "snow" || performance.now() < weather.snowUntil
 }
 
 
-/* 3. YOUR TURN. Circle words in the paper and make your own sentence. */
+/* 3. YOUR STUDIES, AND YOUR TURN. Every study is one article with the class
+      "paper" in index.html. Its dot appears by itself. */
+
+const STAY = 14; /* seconds for each study. 0: only when somebody clicks */
 
 {
-  const paper = find(".paper");
-  const sentence = find(".plain > p");
+  const left = find(".left");
   const tools = find(".try");
-  if (paper && sentence && tools) {
-    const mine = sentence.innerHTML;
-    const [other, turn, undo, send] = all("button, a", tools);
-    const hint = find("p", tools);
-    let words = null, picked = [], mode = "mine", example = 0;
+  const arrow = find(".arrow");
 
-    /* Every word becomes something you can click */
-    const prepare = () => {
-      if (words) return;
-      words = [];
-      for (const part of all(".columns p:not(.formula)", paper)) {
-        const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
-        const texts = [];
-        while (walk.nextNode()) texts.push(walk.currentNode);
-        for (const text of texts) {
-          if (text.parentNode.matches("sub")) continue;
-          const pieces = document.createDocumentFragment();
-          for (const bit of text.textContent.split(/(\s+)/)) {
-            if (!/[\p{L}\p{N}]/u.test(bit)) { pieces.append(bit); continue; }
-            const word = document.createElement("span");
-            word.className = "word";
-            word.textContent = bit;
-            words.push(word);
-            pieces.append(word);
-          }
-          text.replaceWith(pieces);
-        }
-      }
-      words.forEach((word) => word.addEventListener("click", () => {
-        if (mode !== "yours") return;
-        const place = picked.indexOf(word);
-        if (place < 0) picked.push(word); else picked.splice(place, 1);
-        show();
-      }));
-    };
+  /* Put the sentence and the source of each study in their places */
+  const studies = all(".paper").map((paper, i) => {
+    const says = find(".says", paper) ?? find(".sentences .says");
+    const credit = find(".credit", paper) ?? find(".credits .credit");
+    const parts = [paper, says, credit];
+    all("mark", paper).forEach((mark, k) => mark.style.setProperty("--i", k));
+    if (i) {
+      find(".sentences").append(says);
+      find(".credits").append(credit);
+      parts.forEach((part) => part.classList.add("waiting"));
+      paper.hidden = false;
+    }
+    return { paper, says, credit, parts, text: says.innerHTML,
+      title: find("h2", paper).textContent, words: null };
+  });
 
-    const clean = (word) => word.textContent.replace(/[.,:;()]+$/, "");
-    const read = () => {
-      const text = picked.map(clean).join(" ");
-      return text ? text[0].toUpperCase() + text.slice(1) + "." : "";
-    };
+  const [other, turn, undo, send] = all("button, a", tools);
+  const hint = find("p", tools);
+  let now = 0, picked = [], yours = false, auto = STAY > 0 && !calm, seconds = 0;
+  const study = () => studies[now];
 
-    const show = () => {
-      words.forEach((word) => {
-        const place = picked.indexOf(word);
-        word.classList.toggle("on", place >= 0);
-        if (place >= 0) word.style.setProperty("--ring", `url("images/ring${place % 3 + 1}.svg")`);
-      });
-      const text = read();
-      sentence.textContent = text || "Click the words that matter.";
-      sentence.classList.toggle("empty", !text);
-      /* A long sentence needs smaller letters */
-      const fit = Math.min(1, Math.sqrt(56 / sentence.textContent.length));
-      sentence.style.setProperty("--fit", Math.max(0.36, fit).toFixed(2));
-      if (mode === "yours") {
-        undo.hidden = send.hidden = !picked.length;
-        hint.textContent = text || "Click words in the text above. They become your sentence.";
-        send.href = "mailto:oniyompuhwe@gmail.com?subject="
-          + encodeURIComponent("My sentence from your website")
-          + "&body=" + encodeURIComponent(`Dear Olivier,\n\nThis is the sentence I made: "${text}"\n\n`);
-      }
-    };
+  /* The dots */
+  const button = (name, title, click) => {
+    const it = document.createElement("button");
+    it.type = "button";
+    it.className = name;
+    it.title = title;
+    it.setAttribute("aria-label", title);
+    it.addEventListener("click", click);
+    return it;
+  };
+  const dots = document.createElement("div");
+  dots.className = "dots";
+  dots.setAttribute("role", "group");
+  dots.setAttribute("aria-label", say("My studies"));
+  const each = studies.map(({ title }, i) =>
+    button("dot", title, () => { setAuto(false); go(i); }));
+  const hold = button("hold", "", () => setAuto(!auto));
+  dots.append(...each);
+  if (!calm && STAY > 0) dots.append(hold);
 
-    const begin = (next) => {
-      mode = next;
-      prepare();
-      picked = [];
-      paper.classList.toggle("playing", next !== "mine");
-      paper.classList.toggle("yours", next === "yours");
-      undo.hidden = send.hidden = hint.hidden = true;
-      turn.textContent = next === "yours" ? "Back to the first sentence" : "Your turn: circle your own words";
-      other.hidden = next === "yours";
-      sentence.style.removeProperty("--fit");
-      sentence.classList.remove("empty");
-      if (next === "mine") sentence.innerHTML = mine;
-    };
-
-    /* My own examples: neighbouring words in the paper */
-    const EXAMPLES = [
-      "Drought frequency|fell in the east and rose in the west",
-      "Heatwave days|became widespread",
-      null,
-    ];
-    const pick = (phrase) => {
-      const wanted = phrase.split(" ");
-      const at = words.findIndex((_, i) => wanted.every((w, k) => words[i + k] && clean(words[i + k]) === w));
-      return at < 0 ? [] : words.slice(at, at + wanted.length);
-    };
-
-    let running = 0;
-    other.addEventListener("click", async () => {
-      const text = EXAMPLES[example];
-      example = (example + 1) % EXAMPLES.length;
-      const me = ++running;
-      if (!text) { begin("mine"); return; }
-      begin("example");
-      for (const word of text.split("|").flatMap(pick)) {
-        picked.push(word);
-        show();
-        await new Promise((done) => setTimeout(done, calm ? 0 : 190));
-        if (me !== running) return;
-      }
-    });
-
-    turn.addEventListener("click", () => {
-      running++;
-      const start = mode !== "yours";
-      begin(start ? "yours" : "mine");
-      if (start) { hint.hidden = false; show(); }
-    });
-    undo.addEventListener("click", () => { picked.pop(); show(); });
-    tools.hidden = false;
+  function mark() {
+    each.forEach((dot, i) => dot.setAttribute("aria-current", i === now));
   }
+  function setAuto(on) {
+    auto = on && STAY > 0;
+    seconds = 0;
+    hold.classList.toggle("off", !auto);
+    hold.title = say(auto ? "Stop the change" : "Change by itself");
+    hold.setAttribute("aria-label", hold.title);
+  }
+  mark();
+  setAuto(auto);
+  if (studies.length > 1) left.prepend(dots);
+
+  /* The big sentence has four lines at most: a longer one gets smaller */
+  const measure = () => {
+    if (yours) return;
+    studies.forEach((one) => {
+      for (one.fit = 1; one.fit > 0.6; one.fit = Number((one.fit - 0.03).toFixed(2))) {
+        one.says.style.setProperty("--fit", one.fit);
+        const letters = parseFloat(getComputedStyle(one.says).fontSize);
+        if (one.says.offsetHeight < letters * 4.9 && one.says.scrollWidth <= one.says.clientWidth) break;
+      }
+    });
+  };
+  document.fonts.ready.then(measure);
+  addEventListener("resize", measure);
+
+  /* The words of the sentence appear together with the circles */
+  const speak = ({ paper, says, text }) => {
+    says.innerHTML = text;
+    if (calm) return;
+    const circles = all("mark", paper)
+      .flatMap((circle, k) => circle.textContent.trim().split(/\s+/).map(() => k));
+    const walk = document.createTreeWalker(says, NodeFilter.SHOW_TEXT);
+    const texts = [];
+    let n = 0;
+    while (walk.nextNode()) texts.push(walk.currentNode);
+    for (const node of texts) {
+      const pieces = document.createDocumentFragment();
+      for (const bit of node.textContent.split(/(\s+)/)) {
+        if (!bit.trim()) { pieces.append(bit); continue; }
+        const word = document.createElement("i");
+        word.className = "w";
+        word.textContent = bit;
+        word.style.setProperty("--i", circles[n] ?? circles.at(-1) ?? 0);
+        n++;
+        pieces.append(word);
+      }
+      node.replaceWith(pieces);
+    }
+    says.style.setProperty("--last", circles.at(-1) ?? 0);
+    says.classList.add("new");
+  };
+
+  let leaving;
+  function go(next) {
+    end();
+    seconds = 0;
+    next = (next + studies.length) % studies.length;
+    if (next === now) return;
+    const old = study();
+    now = next;
+    mark();
+    clearTimeout(leaving);
+    studies.forEach((one) => {
+      one.paper.classList.remove("leaving", "arriving");
+      one.parts.forEach((part) => part.classList.toggle("waiting", one !== study()));
+    });
+    if (!calm) {
+      old.paper.classList.remove("waiting");
+      old.paper.classList.add("leaving");
+      leaving = setTimeout(() => {
+        old.paper.classList.remove("leaving");
+        old.paper.classList.add("waiting");
+      }, 340);
+      study().paper.classList.add("arriving");
+      arrow.classList.remove("again");
+      void arrow.offsetWidth;
+      arrow.classList.add("again");
+    }
+    speak(study());
+  }
+
+  /* By itself: only when nobody is reading, writing or looking elsewhere */
+  setInterval(() => {
+    const box = left.getBoundingClientRect();
+    const busy = yours || document.hidden || box.bottom < 200 || box.top > innerHeight
+      || find(".left:hover, .sentences:hover") || find(".left :focus-visible");
+    if (auto && !busy && ++seconds >= STAY) go(now + 1);
+  }, 1000);
+
+  /* On a phone: push the paper to the side */
+  let touch = null;
+  left.addEventListener("touchstart", (event) => { touch = event.touches[0]; }, { passive: true });
+  left.addEventListener("touchend", (event) => {
+    const { clientX, clientY } = event.changedTouches[0];
+    const across = clientX - touch.clientX;
+    if (yours || Math.abs(across) < 60 || Math.abs(clientY - touch.clientY) > 50) return;
+    setAuto(false);
+    go(now + (across < 0 ? 1 : -1));
+  }, { passive: true });
+
+  other.addEventListener("click", () => { setAuto(false); go(now + 1); });
+
+
+  /* YOUR TURN: every word becomes something you can click */
+  const prepare = (one) => {
+    if (one.words) return;
+    one.words = [];
+    for (const part of all(".columns p:not(.formula)", one.paper)) {
+      const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+      const texts = [];
+      while (walk.nextNode()) texts.push(walk.currentNode);
+      for (const text of texts) {
+        if (text.parentNode.matches("sub")) continue;
+        const pieces = document.createDocumentFragment();
+        for (const bit of text.textContent.split(/(\s+)/)) {
+          if (!/[\p{L}\p{N}]/u.test(bit)) { pieces.append(bit); continue; }
+          const word = document.createElement("span");
+          word.className = "word";
+          word.textContent = bit;
+          one.words.push(word);
+          pieces.append(word);
+        }
+        text.replaceWith(pieces);
+      }
+    }
+    one.words.forEach((word) => word.addEventListener("click", () => {
+      if (!yours) return;
+      const place = picked.indexOf(word);
+      if (place < 0) picked.push(word); else picked.splice(place, 1);
+      show();
+    }));
+  };
+
+  const clean = (word) => word.textContent.replace(/^\(/, "").replace(/[.,:;()]+$/, "");
+
+  const show = () => {
+    const { words, says } = study();
+    words.forEach((word) => {
+      const place = picked.indexOf(word);
+      word.classList.toggle("on", place >= 0);
+      if (place >= 0) word.style.setProperty("--ring", `url("images/ring${place % 3 + 1}.svg")`);
+    });
+    const text = picked.map(clean).join(" ");
+    const full = text ? text[0].toUpperCase() + text.slice(1) + "." : "";
+    says.textContent = full || say("Click the words that matter.");
+    says.classList.toggle("empty", !full);
+    /* A long sentence needs smaller letters */
+    const fit = Math.min(1, Math.sqrt(56 / says.textContent.length));
+    says.style.setProperty("--fit", Math.max(0.36, fit).toFixed(2));
+    undo.hidden = send.hidden = !picked.length;
+    hint.textContent = full || say("Click words in the text above. They become your sentence.");
+    send.href = "mailto:oniyompuhwe@gmail.com?subject="
+      + encodeURIComponent(say("My sentence from your website"))
+      + "&body=" + encodeURIComponent(`${say("Dear Olivier,\n\nThis is the sentence I made:")} "${full}"\n\n`);
+  };
+
+  const begin = () => {
+    yours = true;
+    picked = [];
+    prepare(study());
+    study().paper.classList.add("playing", "yours");
+    left.classList.add("busy");
+    turn.textContent = say("Back to Olivier's sentence");
+    other.hidden = true;
+    hint.hidden = false;
+    show();
+  };
+
+  function end() {
+    if (!yours) return;
+    yours = false;
+    const { paper, says, words, text } = study();
+    words.forEach((word) => word.classList.remove("on"));
+    paper.classList.remove("playing", "yours");
+    left.classList.remove("busy");
+    says.innerHTML = text;
+    says.classList.remove("empty", "new");
+    says.style.setProperty("--fit", study().fit);
+    undo.hidden = send.hidden = hint.hidden = true;
+    turn.textContent = say("Your turn: circle your own words");
+    other.hidden = false;
+  }
+
+  turn.addEventListener("click", () => { if (yours) end(); else begin(); });
+  undo.addEventListener("click", () => { picked.pop(); show(); });
+  tools.hidden = false;
 }
 
 

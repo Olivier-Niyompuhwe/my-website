@@ -49,9 +49,9 @@
   font: 700 1.0625rem/1 "LM", serif;
   text-align: center;
 }
-.tree mark { font-weight: 700; }
+.tree mark { margin-inline: 0.3em; font-weight: 700; }
 .tree mark::after, .draws .tree mark::after {
-  inset: -0.35em -0.5em;
+  inset: -0.2em -0.5em;
   background-image: url("images/ring-gold.svg");
 }
 

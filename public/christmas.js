@@ -4,6 +4,8 @@
 const FIRST_DAY = [12, 18]; /* 18 December, a week before Christmas */
 const LAST_DAY = [1, 6];    /* 6 January */
 
+const tell = window.say ?? ((text) => text); /* see languages.js */
+
 const today = new Date();
 const number = ([month, day]) => month * 100 + day;
 const now = number([today.getMonth() + 1, today.getDate()]);
@@ -115,7 +117,7 @@ if (now >= number(FIRST_DAY) || now <= number(LAST_DAY)) {
     balls.forEach((ball) => ball.classList.remove("now"));
     music?.gain.setTargetAtTime(0, studio.currentTime, 0.06);
     music = null;
-    songButton.textContent = "Play the song";
+    songButton.textContent = tell("Play the song");
   };
 
   songButton.addEventListener("click", () => {
@@ -123,7 +125,7 @@ if (now >= number(FIRST_DAY) || now <= number(LAST_DAY)) {
     studio ??= new AudioContext();
     music = studio.createGain();
     music.connect(studio.destination);
-    songButton.textContent = "Stop the song";
+    songButton.textContent = tell("Stop the song");
 
     let beat = 0;
     SONG.forEach(([pitch, long], i) => {
@@ -158,7 +160,7 @@ if (now >= number(FIRST_DAY) || now <= number(LAST_DAY)) {
         <path fill="#c8202f" d="M60 66C48 50 28 48 27 60C26 72 47 73 60 66C73 73 94 71 93 59C92 47 72 50 60 66Z"/>
         <path fill="#c8202f" d="M53 62C56 58 64 58 67 62C69 68 64 73 60 73C55 73 51 68 53 62Z"/>
       </g>
-    </svg>ring me`;
+    </svg>${tell("ring me")}`;
   document.body.append(bell);
 
   const ring = () => {
